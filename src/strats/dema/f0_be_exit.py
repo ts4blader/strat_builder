@@ -50,6 +50,7 @@ class STRAT:
         smoothed = vbt.indicators.MA.run(
             ema.ma, window=params["smoothing_period"], ewm=True
         )
+
         atr = vbt.indicators.ATR.run(high, low, close, window=params["atr_period"])
 
         long_cross = ema.ma_crossed_above(smoothed)
@@ -67,11 +68,14 @@ class STRAT:
 
         signals = pd.DataFrame(
             {
-                "ema": ema.ma,
-                "smoothed": smoothed.ma,
                 "long": long_signal,
                 "short": short_signal,
                 "atr": atr.atr,
+                "indicators": {
+                    "ema": {"name": "ema", "data": ema.ma},
+                    "smoothed": {"name": "smoothed", "data": smoothed.ma},
+                    "vwap": {"name": "vwap", "data": data["VWAP"]},
+                },
             }
         )
 
