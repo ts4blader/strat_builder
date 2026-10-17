@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path.cwd().parent))
 class STRAT:
     def __init__(self, CASH, COMMISSION, RISK_PER_TRADE):
 
-        self.NAME = "SCD Random"
-        self.CODE = "scd_rand"
+        self.NAME = "SCD Random D1"
+        self.CODE = "scd_rand_d1"
         self.CASH = CASH
         self.COMMISSION = COMMISSION
         self.RISK_PER_TRADE = RISK_PER_TRADE
@@ -24,6 +24,11 @@ class STRAT:
                 "data": [0.5, 1.0, 1.5, 2.0],
                 "default": 1,
             },
+            "ema_span": {
+                "type": "INTEGER",
+                "data": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+                "default": 20,
+            },
         }
 
         self.PARAMS_DEFAULT = {
@@ -31,22 +36,27 @@ class STRAT:
         }
 
     def _make_signals(self, data, params):
-        rng = np.random.default_rng(42)
-
+        # Detect day boundaries (first and last 4h bar of each day)
         day = pd.Series(data.index.normalize(), index=data.index)
         is_first = ~day.duplicated().to_numpy()  # first 4h bar of the day
         is_last = ~day.duplicated(keep="last").to_numpy()  # last 4h bar of the day
 
-        # draw one direction per day, then apply it only on that day's first bar
-        n_days = is_first.sum()
-        day_long = rng.random(n_days) < 0.5
-        go_long = np.zeros(len(data), dtype=bool)
-        go_long[is_first] = day_long
+        # EMA trend filter: long when price above EMA, short otherwise
+        ema_span = params.get("ema_span", 20)
+        ema = data["Close"].ewm(span=ema_span, adjust=False).mean()
+        price_first = data["Close"][is_first]
+        go_long = price_first > ema[is_first]
+
+        # Build long/short boolean arrays
+        long = np.zeros(len(data), dtype=bool)
+        short = np.zeros(len(data), dtype=bool)
+        long[is_first] = go_long
+        short[is_first] = ~go_long
 
         return pd.DataFrame(
             {
-                "long": is_first & go_long,
-                "short": is_first & ~go_long,
+                "long": long,
+                "short": short,
                 "exit": is_last,
                 "first": is_first,
             },

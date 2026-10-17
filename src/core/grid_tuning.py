@@ -1,7 +1,7 @@
 from itertools import product
 
 import pandas as pd
-from tqdm.auto import tqdm
+from tqdm import tqdm
 
 from .loader import free
 from .utils import db_connect

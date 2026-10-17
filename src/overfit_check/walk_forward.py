@@ -5,7 +5,7 @@ import itertools
 import numpy as np
 import pandas as pd
 from IPython.display import display
-from tqdm.auto import tqdm
+from tqdm import tqdm
 
 from core.utils import db_connect
 
