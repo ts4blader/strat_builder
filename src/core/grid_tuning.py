@@ -1,7 +1,7 @@
 from itertools import product
 
 import pandas as pd
-from tqdm import tqdm
+from tqdm.auto import tqdm
 
 from .loader import free
 from .utils import db_connect
@@ -81,3 +81,60 @@ def grid_tuning(params, table_name, run_backtest, data, force=False):
             print(f"⚠️ Failed for {name}: {e}")
 
     print(f"✅ Done — {len(grid_combinations):,} combinations processed.")
+
+
+def grid_tuning_pandas(params, table_name, run_backtest, data, force=False):
+    conn, cursor = db_connect()
+    grid_combinations = list(product(*(v["data"] for v in params.values())))
+    param_names = list(params.keys())
+
+    if force:
+        cursor.execute(f"DROP TABLE IF EXISTS {table_name}")
+
+    backtested_result = pd.read_sql_query(
+        f"""
+        SELECT * FROM {table_name}
+    """,
+        conn,
+    )
+
+    print(f"🔢 Total combinations: {len(grid_combinations):,}")
+    results = []
+
+    for combo in tqdm(grid_combinations, desc="Backtesting"):
+        combo_params = dict(zip(param_names, combo))
+        name = "_".join(str(v) for v in combo)
+
+        if backtested_result["name"] and name in backtested_result["name"]:
+            continue
+
+        try:
+            portfolio, _ = run_backtest(data, params=combo_params)
+            stats = portfolio.stats()
+
+            result_values = []
+            for vbt_key in result_mapping:
+                val = stats.get(vbt_key, None)
+                result_values.append(
+                    float(val) if val is not None and pd.notna(val) else None
+                )
+
+            row = list(combo) + [name] + result_values
+            results.append(row)
+
+            free(portfolio, _, stats)
+
+        except Exception as e:  # noqa: BLE001
+            print(f"⚠️ Failed for {name}: {e}")
+
+    if results:
+        pf = pd.DataFrame(results)
+        pf.to_sql(table_name, conn, if_exists="replace", index=False)
+        print(
+            f"💾 Storing results in table: '{table_name}' with {len(results)} combinations"
+        )
+
+    conn.close()
+
+    print(f"✅ Done — {len(results):,} combinations processed.")
+    return results

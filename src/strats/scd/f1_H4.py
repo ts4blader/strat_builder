@@ -7,27 +7,31 @@ import vectorbt as vbt
 
 sys.path.insert(0, str(Path.cwd().parent))
 
+"""
+    Use the EMA as trend filter to decide the direction of trades
+"""
+
 
 class STRAT:
     def __init__(self, CASH, COMMISSION, RISK_PER_TRADE):
 
-        self.NAME = "SCD Random D1"
-        self.CODE = "scd_rand_d1"
+        self.NAME = "SCD EMA filter H4"
+        self.CODE = "scd_ema_h4"
         self.CASH = CASH
         self.COMMISSION = COMMISSION
         self.RISK_PER_TRADE = RISK_PER_TRADE
 
         self.PARAMS = {
-            "std_step": {"type": "REAL", "data": [0.25, 0.5, 1], "default": 1},
-            "rr_ratio": {
-                "type": "REAL",
-                "data": [0.5, 1.0, 1.5, 2.0],
-                "default": 1,
-            },
+            "std_step": {"type": "REAL", "data": [0.1, 0.25, 0.5], "default": 0.1},
             "ema_span": {
                 "type": "INTEGER",
                 "data": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
                 "default": 20,
+            },
+            "rr_ratio": {
+                "type": "REAL",
+                "data": [0.5, 1.0, 1.5, 2.0],
+                "default": 1,
             },
         }
 
@@ -37,15 +41,15 @@ class STRAT:
 
     def _make_signals(self, data, params):
         # Detect day boundaries (first and last 4h bar of each day)
-        day = pd.Series(data.index.normalize(), index=data.index)
-        is_first = ~day.duplicated().to_numpy()  # first 4h bar of the day
-        is_last = ~day.duplicated(keep="last").to_numpy()  # last 4h bar of the day
+        period = pd.Series(data.index.floor("4h"), index=data.index)
+        is_first = ~period.duplicated().to_numpy()  # first bar of each window
+        is_last = ~period.duplicated(keep="last").to_numpy()  # last bar of each window
 
         # EMA trend filter: long when price above EMA, short otherwise
         ema_span = params.get("ema_span", 20)
-        ema = data["Close"].ewm(span=ema_span, adjust=False).mean()
+        ema = vbt.indicators.MA.run(data["Close"], window=ema_span, ewm=True)
         price_first = data["Close"][is_first]
-        go_long = price_first > ema[is_first]
+        go_long = price_first > ema.ma[is_first]
 
         # Build long/short boolean arrays
         long = np.zeros(len(data), dtype=bool)
@@ -53,15 +57,15 @@ class STRAT:
         long[is_first] = go_long
         short[is_first] = ~go_long
 
-        return pd.DataFrame(
-            {
-                "long": long,
-                "short": short,
-                "exit": is_last,
-                "first": is_first,
+        return {
+            "long": long,
+            "short": short,
+            "exit": is_last,
+            "first": is_first,
+            "indicators": {
+                "ema": {"name": "ema", "data": ema.ma},
             },
-            index=data.index,
-        )
+        }
 
     def run_backtest(self, data, params=None):
         if not params:

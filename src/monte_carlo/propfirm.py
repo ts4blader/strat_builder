@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 from arch.bootstrap import optimal_block_length
-from tqdm import tqdm
+from tqdm.auto import tqdm
 
 # params = {
 #     "tp" : 0.15,
@@ -198,6 +198,14 @@ def propfirm_simulation(log_returns, leverage, p, n_sim, seed=None):
     )
     avg_bars_to_end = np.nanmean(bars_to_end_list)
 
+    # Std of days (computed in bars, converted to days)
+    std_days_to_tp = (
+        np.nanstd(bars_to_tp_list[success_mask], ddof=1) / p["bars_per_day"]
+        if success_mask.sum() > 1
+        else np.nan
+    )
+    std_days_to_end = np.nanstd(bars_to_end_list, ddof=1) / p["bars_per_day"]
+
     net_profit = np.maximum((final_return_list - p["tp"]) * p["capital"], 0)
     net_payout = net_profit * p["payout_pct"]
 
@@ -237,7 +245,9 @@ def propfirm_simulation(log_returns, leverage, p, n_sim, seed=None):
         "avg_days_to_tp": int(avg_bars_to_tp / p["bars_per_day"])
         if success_mask.any()
         else np.nan,
+        "std_days_to_tp": round(std_days_to_tp, 1),
         "avg_days_to_end": int(avg_bars_to_end / p["bars_per_day"]),
+        "std_days_to_end": round(std_days_to_end, 1),
         "avg_final_return": round(np.nanmean(final_return_list), 3)
         if success_mask.any()
         else 0,

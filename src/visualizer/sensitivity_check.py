@@ -38,7 +38,7 @@ def sensitivity_check_visualizer(df, PARAM_COLS, TARGET):
             go.Box(
                 x=df[col].astype(str),
                 y=df[TARGET].round(2),
-                name=col.replace("_", " ").title(),
+                name=col,
                 marker_color=SERIES_COLOR,
                 line_width=2,
                 boxmean=True,
@@ -49,7 +49,7 @@ def sensitivity_check_visualizer(df, PARAM_COLS, TARGET):
         )
 
         fig.update_xaxes(
-            title_text=col.replace("_", " ").title(),
+            title_text=col,
             row=row,
             col=col_idx,
             title_font_size=11,
