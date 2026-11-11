@@ -1,4 +1,4 @@
-from .grid_tuning import grid_tuning
+from .grid_tuning import grid_tuning, grid_tuning_pandas
 from .loader import free, load_ohlcv
 from .utils import (
     compare_benchmark,
@@ -21,6 +21,7 @@ __all__ = [
     "global_style",
     "global_style_loose",
     "grid_tuning",
+    "grid_tuning_pandas",
     "load_data",
     "load_data_and_split",
     "load_ohlcv",

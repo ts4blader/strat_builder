@@ -91,22 +91,12 @@ def grid_tuning_pandas(params, table_name, run_backtest, data, force=False):
     if force:
         cursor.execute(f"DROP TABLE IF EXISTS {table_name}")
 
-    backtested_result = pd.read_sql_query(
-        f"""
-        SELECT * FROM {table_name}
-    """,
-        conn,
-    )
-
     print(f"🔢 Total combinations: {len(grid_combinations):,}")
     results = []
 
     for combo in tqdm(grid_combinations, desc="Backtesting"):
         combo_params = dict(zip(param_names, combo))
         name = "_".join(str(v) for v in combo)
-
-        if backtested_result["name"] and name in backtested_result["name"]:
-            continue
 
         try:
             portfolio, _ = run_backtest(data, params=combo_params)
@@ -137,4 +127,4 @@ def grid_tuning_pandas(params, table_name, run_backtest, data, force=False):
     conn.close()
 
     print(f"✅ Done — {len(results):,} combinations processed.")
-    return results
+    return pf
