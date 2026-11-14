@@ -4,7 +4,6 @@ import itertools
 
 import numpy as np
 import pandas as pd
-from IPython.display import display
 from tqdm.auto import tqdm
 
 from core.utils import db_connect
@@ -58,6 +57,7 @@ def walk_forward_gen(
     is_years: int = 2,
     oos_months: int = 6,
     objective: str = "profit_factor",
+    return_df=False,
 ) -> list[dict]:
 
     # 1️⃣ Cache handling
@@ -129,7 +129,11 @@ def walk_forward_gen(
         pf.to_sql(table_name, conn, if_exists="replace", index=False)
 
     conn.close()
-    return results
+
+    if return_df:
+        return pf
+    else:
+        return results
 
 
 def calculate_wfe(results: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:

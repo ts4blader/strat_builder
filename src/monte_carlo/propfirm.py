@@ -3,27 +3,6 @@ import pandas as pd
 from arch.bootstrap import optimal_block_length
 from tqdm.auto import tqdm
 
-# params = {
-#     "tp" : 0.15,
-#     "sl" : 0.10,
-#     "daily_sl" : 0.05,
-#     "trailing_sl" : False,
-#     "bars_per_day" : 23,
-#     "days_per_month" : 21,
-#     "n_days" : 252,
-#     "capital" : 100_000,
-#     "challenge_cost" : 650,
-#     "fixed_cost_month" : 15,
-#     "payout_pct" : 0.80,
-#     "bankroll" : 10000,
-#     "block_size" : 1,
-# }
-
-# params["bars_per_month"] = params["days_per_month"] * params["bars_per_day"]
-# params["n_bars"] = params["n_days"] * params["bars_per_day"]
-
-# leverage_list = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-
 
 def get_optimal_block_size(log_returns):
     """Compute optimal block length for circular block bootstrap via Politis & White (2004)."""

@@ -102,14 +102,14 @@ def grid_tuning_pandas(params, table_name, run_backtest, data, force=False):
             portfolio, _ = run_backtest(data, params=combo_params)
             stats = portfolio.stats()
 
-            result_values = []
-            for vbt_key in result_mapping:
+            result_values = {}
+            for vbt_key, col_name in result_mapping.items():
                 val = stats.get(vbt_key, None)
-                result_values.append(
+                result_values[col_name] = (
                     float(val) if val is not None and pd.notna(val) else None
                 )
 
-            row = list(combo) + [name] + result_values
+            row = {**combo_params, "name": name, **result_values}
             results.append(row)
 
             free(portfolio, _, stats)
