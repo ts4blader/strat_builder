@@ -24,9 +24,8 @@ class STRAT:
         self.PARAMS = {
             "std_step": {
                 "type": "REAL",
-                #  "data": [0.1, 0.25, 0.5],
-                "data": [0.25],
-                "default": 0.1,
+                "data": [0.030, 0.061, 0.097, 0.135, 0.181, 0.236, 0.308, 0.416, 0.614],
+                "default": 0.03,
             },
             "ema_span": {
                 "type": "INTEGER",

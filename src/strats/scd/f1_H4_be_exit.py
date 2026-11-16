@@ -22,7 +22,12 @@ class STRAT:
         self.RISK_PER_TRADE = RISK_PER_TRADE
 
         self.PARAMS = {
-            "std_step": {"type": "REAL", "data": [0.1, 0.25, 0.5], "default": 0.1},
+            "std_step": {
+                "type": "REAL",
+                # "data": [0.030, 0.061, 0.097, 0.135, 0.181, 0.236, 0.308, 0.416, 0.614],
+                "data": [0.150, 0.198, 0.245, 0.296, 0.348, 0.415, 0.499, 0.617, 0.844],
+                "default": 0.1,
+            },
             "ema_span": {
                 "type": "INTEGER",
                 "data": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
