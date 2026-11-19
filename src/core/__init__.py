@@ -1,6 +1,7 @@
 from .grid_tuning import grid_tuning, grid_tuning_pandas
 from .loader import free, load_ohlcv
 from .utils import (
+    analyze_long_short_trades,
     compare_benchmark,
     compare_benchmark_summary,
     compare_table,
@@ -13,6 +14,7 @@ from .utils import (
 )
 
 __all__ = [
+    "analyze_long_short_trades",
     "compare_benchmark",
     "compare_benchmark_summary",
     "compare_table",
@@ -27,3 +29,4 @@ __all__ = [
     "load_ohlcv",
     "stats_pretiier",
 ]
+

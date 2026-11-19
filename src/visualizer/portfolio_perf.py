@@ -38,7 +38,7 @@ def portfolio_perf_visualizer(portfolio, show: bool = True) -> go.Figure:
     UP_COLOR = "#636efa"
     DOWN_COLOR = "#EF553B"
     HIST_BINS = 50
-    FIG_HEIGHT = 900
+    FIG_HEIGHT = 1200
 
     # Helper for annotation text
     def _annotation_text(mean: float, median: float, std: float, skew: float) -> str:
@@ -90,7 +90,7 @@ def portfolio_perf_visualizer(portfolio, show: bool = True) -> go.Figure:
 
     # Figure layout
     fig = make_subplots(
-        rows=3,
+        rows=4,
         cols=2,
         subplot_titles=(
             "Monthly Return (%)",
@@ -99,6 +99,8 @@ def portfolio_perf_visualizer(portfolio, show: bool = True) -> go.Figure:
             "Drawdown (%)",
             "Daily Returns (%)",
             "Daily Drawdown (%)",
+            "Long Trades PnL (%)",
+            "Short Trades PnL (%)",
         ),
     )
 
@@ -256,6 +258,56 @@ def portfolio_perf_visualizer(portfolio, show: bool = True) -> go.Figure:
         borderwidth=1,
         borderpad=4,
         bgcolor="rgba(17, 27, 33, 0.7)",
+        row=3,
+        col=2,
     )
+
+    # Long and Short Trade PnL Distributions
+    trades = portfolio.trades.records_readable
+    long_pnl = trades[trades["Direction"] == "Long"]["PnL"]
+    short_pnl = trades[trades["Direction"] == "Short"]["PnL"]
+
+    def _add_trade_hist(pnl_series, row, col, color):
+        if pnl_series.empty:
+            return
+
+        fig.add_trace(
+            go.Histogram(
+                x=pnl_series * 100,
+                nbinsx=HIST_BINS,
+                marker_color=color,
+                histnorm="percent",
+            ),
+            row=row,
+            col=col,
+        )
+        # Annotation for stats
+        fig.add_annotation(
+            xref=f"x{(row - 1) * 2 + col} domain",
+            yref=f"y{(row - 1) * 2 + col} domain",
+            x=0.98,
+            y=0.05,
+            text=_annotation_text(
+                pnl_series.mean() * 100,
+                pnl_series.median() * 100,
+                pnl_series.std() * 100,
+                pnl_series.skew(),
+            ),
+            showarrow=False,
+            align="left",
+            font={"size": 10, "color": "white"},
+            bordercolor="white",
+            borderwidth=1,
+            borderpad=4,
+            bgcolor="rgba(17, 27, 33, 0.7)",
+            row=row,
+            col=col,
+        )
+
+    _add_trade_hist(long_pnl, 4, 1, UP_COLOR)
+    _add_trade_hist(short_pnl, 4, 2, DOWN_COLOR)
+
+    if show:
+        fig.show()
 
     return fig
