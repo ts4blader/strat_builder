@@ -5,7 +5,9 @@ from IPython.display import display
 from core import global_style
 
 
-def neighborhood_analysis(df, PARAMS, TARGET, radius=1, target_weight=0.5):
+def neighborhood_analysis(
+    df, PARAMS, TARGET, radius=1, target_weight=0.5, top_len=10, select_n=3
+):
     param_cols = list(PARAMS)
     df = df.replace([np.inf, -np.inf], np.nan).dropna(subset=[TARGET])
 
@@ -37,19 +39,19 @@ def neighborhood_analysis(df, PARAMS, TARGET, radius=1, target_weight=0.5):
     print(
         f"Target: {TARGET}, SCORE = smoothed * {smoothed_weight} + TARGET * {target_weight}"
     )
-    display(
-        global_style(
-            core.nlargest(10, columns=["score"])[
-                param_cols + [TARGET, "smoothed", "n_neighbours", "score"]
-            ]
-        )
+
+    top_n = core.nlargest(top_len, columns=["score"])[
+        param_cols + [TARGET, "smoothed", "n_neighbours", "score"]
+    ]
+
+    top_n["selection_score"] = sum(
+        top_n[col].map(top_n.groupby(col)["score"].sum()) for col in param_cols
     )
 
-    best = core.nlargest(1, columns=["score"]).iloc[0]
-    print("The best parameters combination: ")
-    display(best)
+    selections = top_n.nlargest(select_n, columns=["selection_score"])
+    display(global_style(selections))
 
-    return best
+    return selections.to_dict("records")
 
 
 def neighbours_for_radius(df, param_cols, radius):
