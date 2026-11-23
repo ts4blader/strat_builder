@@ -175,8 +175,11 @@ def global_style_loose(df):
     )  # Set standard number formatting
 
 
-def compare_table(dictionary):
+def compare_table(dictionary, filter_cols):
     pf = pd.DataFrame(dictionary)
+    if filter_cols:
+        pf = pf.loc[filter_cols]
+
     display(global_style(pf))
 
 

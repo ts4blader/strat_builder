@@ -51,7 +51,7 @@ def neighborhood_analysis(
     selections = top_n.nlargest(select_n, columns=["selection_score"])
     display(global_style(selections))
 
-    return selections.to_dict("records")
+    return selections.reset_index().to_dict("records")
 
 
 def neighbours_for_radius(df, param_cols, radius):
