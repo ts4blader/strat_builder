@@ -80,6 +80,9 @@ def stats_pretiier(stats):
 
 
 SELECTED_METRICS = [
+    "Start",
+    "End",
+    "Period",
     "Total Return [%]",
     "Max Drawdown [%]",
     "Sharpe Ratio",
@@ -89,6 +92,8 @@ SELECTED_METRICS = [
     "Total Trades",
     "Win Rate [%]",
     "Total Fees Paid",
+    "Avg Winning Trade [%]",
+    "Avg Losing Trade [%]",
 ]
 
 
@@ -175,12 +180,15 @@ def global_style_loose(df):
     )  # Set standard number formatting
 
 
-def compare_table(dictionary, filter_cols):
+def compare_table(dictionary, filter_cols=None, no_style=False):
     pf = pd.DataFrame(dictionary)
     if filter_cols:
         pf = pf.loc[filter_cols]
 
-    display(global_style(pf))
+    if not no_style:
+        display(global_style(pf))
+    else:
+        display(pf)
 
 
 def analyze_long_short_trades(portfolio):

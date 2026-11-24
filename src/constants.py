@@ -27,6 +27,7 @@ TABLE_STYLES = [
         "selector": "table *",
         "props": [
             ("font-family", "JetBrainsMono Nerd Font"),
+            ("text-align", "left"),
         ],
     },
     # Header cells (borders + padding)
@@ -45,6 +46,7 @@ TABLE_STYLES = [
         "props": [
             ("border", "1px solid #444444"),
             ("padding", "8px 12px"),
+            ("max-width", "200px"),
         ],
     },
 ]
