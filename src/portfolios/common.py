@@ -21,3 +21,24 @@ def get_equity(strat, ASSET, TIMEFRAME, CHOICE_PARAMS):
     p, _ = strat.run_backtest(ohlcv, CHOICE_PARAMS)
 
     return p.value()
+
+
+def get_monthly_rebalance_returns(equity, init_balance=50_000, is_pct_change=False):
+    equity = equity.resample("ME").last().dropna()
+    result = equity - equity.shift(1, fill_value=init_balance)
+
+    if is_pct_change:
+        return result / init_balance
+
+    return result
+
+
+def get_monthly_rebalance_dd(equity, init_balance=50_000, is_pct_change=False):
+    min_equity = equity.resample("ME").min().dropna()
+    first_equity = equity.resample("ME").first().dropna()
+
+    result = min_equity - first_equity
+
+    if is_pct_change:
+        return result / init_balance
+    return result
