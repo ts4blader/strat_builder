@@ -42,3 +42,20 @@ def get_monthly_rebalance_dd(equity, init_balance=50_000, is_pct_change=False):
     if is_pct_change:
         return result / init_balance
     return result
+
+
+def transform_monthly_rebalance(equity, init_balance=50_000):
+    res = equity.copy()
+    origin_prev_me = init_balance
+
+    for _, grp in equity.groupby(equity.index.to_period("M")):
+        end_ts = grp.index[-1]
+        end = grp.iloc[-1]
+
+        delta = end - origin_prev_me
+        pct_change = delta / init_balance
+
+        res.loc[end_ts] = (1 + pct_change) * origin_prev_me
+        origin_prev_me = end
+
+    return res

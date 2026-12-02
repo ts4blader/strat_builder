@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+from matplotlib.colors import LinearSegmentedColormap, Normalize, TwoSlopeNorm
 
 
 def plot_monthly_returns(data, label=None, subtitle="Monthly Returns(%)"):
@@ -39,15 +39,28 @@ def plot_monthly_returns(data, label=None, subtitle="Monthly Returns(%)"):
     cmap = LinearSegmentedColormap.from_list(
         "returns_cmap",
         [
-            (0.00, "#f99b52"),  # -4%
-            (0.18, "#f5be6b"),  # ~ -1.5%
-            (0.285, "#fff8b8"),  # 0%
-            (0.50, "#bce478"),  # ~ 3%
-            (0.75, "#45a853"),  # ~ 6.5%
-            (1.00, "#0b6b3a"),  # 10%
+            (0.00, "#f99b52"),
+            (0.18, "#f5be6b"),
+            (0.285, "#fff8b8"),
+            (0.50, "#bce478"),
+            (0.75, "#45a853"),
+            (1.00, "#0b6b3a"),
         ],
     )
-    norm = TwoSlopeNorm(vmin=-4.0, vcenter=0.0, vmax=10.0)
+
+    valid_data = data[~np.isnan(data)]
+    if len(valid_data) > 0 and np.min(valid_data) != np.max(valid_data):
+        min_val = float(np.min(valid_data))
+        max_val = float(np.max(valid_data))
+    else:
+        min_val, max_val = -4.0, 10.0
+
+    if min_val < 0.0 < max_val:
+        norm = TwoSlopeNorm(vmin=min_val, vcenter=0.0, vmax=max_val)
+    elif max_val <= 0.0:
+        norm = Normalize(vmin=min_val, vmax=min(0.0, max_val + 1e-5))
+    else:
+        norm = Normalize(vmin=max(0.0, min_val - 1e-5), vmax=max_val)
 
     fig, ax = plt.subplots(figsize=(9, 4.8), dpi=150)
 
@@ -76,14 +89,20 @@ def plot_monthly_returns(data, label=None, subtitle="Monthly Returns(%)"):
         spine.set_visible(False)
 
     # Annotate each cell with formatted return value
+    dark_green_thresh = max_val - (max_val - min_val) * 0.35 if max_val > min_val else max_val
     for i in range(len(years)):
         for j in range(len(months)):
             val = data[i, j]
-            text_color = "white" if val >= 6.0 else "#222222"
+            if np.isnan(val):
+                text_str = ""
+                text_color = "#222222"
+            else:
+                text_str = f"{val:.2f}"
+                text_color = "white" if val >= dark_green_thresh else "#222222"
             ax.text(
                 j,
                 i,
-                f"{val:.2f}",
+                text_str,
                 ha="center",
                 va="center",
                 color=text_color,
@@ -93,9 +112,9 @@ def plot_monthly_returns(data, label=None, subtitle="Monthly Returns(%)"):
     # Colorbar with percentage ticks
     cbar = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.06)
     cbar.outline.set_visible(False)
-    cbar_ticks = [-4, -2, 0, 2, 4, 6, 8, 10]
+    cbar_ticks = np.linspace(min_val, max_val, 6)
     cbar.set_ticks(cbar_ticks)
-    cbar.set_ticklabels([f"{t}%" for t in cbar_ticks], color="#8c8c8c", fontsize=9.5)
+    cbar.set_ticklabels([f"{t:.1f}%" for t in cbar_ticks], color="#8c8c8c", fontsize=9.5)
     cbar.ax.tick_params(color="#666666", length=5)
 
     ax.set_title(
