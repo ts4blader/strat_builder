@@ -171,6 +171,14 @@ def global_style(df):
     )  # Set standard number formatting
 
 
+def df_style_gradient(df):
+    styled_df = df.style.background_gradient(
+        cmap="RdYlGn",
+        axis=1,
+    ).format("{:.2f}")
+    return styled_df
+
+
 def global_style_loose(df):
     """Applies a unified dark-header corporate theme to any DataFrame."""
     return df.style.set_table_styles(TABLE_STYLES).format(
