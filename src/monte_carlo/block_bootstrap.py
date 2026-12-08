@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 from arch.bootstrap import optimal_block_length
+from tqdm.auto import tqdm
 
 
 class BlockBootstrapStats:
@@ -69,6 +70,7 @@ def block_bootstrap_simulation(
     n_days: int = 252,
     method: str = "circular",
     seed: int | None = None,
+    tqdm_hidden=True,
 ):
     """
     Monte Carlo simulation for portfolios using block bootstrap.
@@ -79,7 +81,7 @@ def block_bootstrap_simulation(
     # Pre-allocate results list for simulations
     results = []
 
-    for _ in range(n_sims):
+    for _ in tqdm(range(n_sims), desc="Block Bootstrap", leave=not tqdm_hidden):
         # Generate indices for the bootstrap using the existing helper
         # Applying the bootstrap to the index of the dataframe
         indices = circular_bootstrap_path(np.arange(len(df)), block_length, n_days, rng)
