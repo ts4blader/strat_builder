@@ -34,12 +34,15 @@ def combinations_compare_visualizer(
         vertical_spacing=0.12,
     )
 
-    def _annotation_text(mean: float, median: float, std: float, skew: float) -> str:
+    def _annotation_text(
+        mean: float, median: float, std: float, skew: float, kurt: float
+    ) -> str:
         return (
             f"Mean: {mean:.2f}<br>"
             f"Median: {median:.2f}<br>"
             f"Std: {std:.2f}<br>"
-            f"Skew: {skew:.2f}"
+            f"Skew: {skew:.2f}<br>"
+            f"Kurt(0): {kurt:.2f}"
         )
 
     for i, col in enumerate(METRICS_TO_COMPARE):
@@ -54,10 +57,11 @@ def combinations_compare_visualizer(
         # n_bins = 30
 
         # compute statistics
-        mean_val = first_values.mean()
-        median_val = first_values.median()
-        std_val = first_values.std()
-        skew_val = first_values.skew()
+        mean_val = second_values.mean()
+        median_val = second_values.median()
+        std_val = second_values.std()
+        skew_val = second_values.skew()
+        kurt_val = second_values.kurt()
 
         fig.add_trace(
             go.Histogram(
@@ -104,7 +108,7 @@ def combinations_compare_visualizer(
             yref=yref,
             x=0.98,
             y=0.95,
-            text=_annotation_text(mean_val, median_val, std_val, skew_val),
+            text=_annotation_text(mean_val, median_val, std_val, skew_val, kurt_val),
             showarrow=False,
             align="left",
             font={"size": 10, "color": "white"},

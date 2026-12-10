@@ -25,7 +25,7 @@ class STRAT:
             "std_step": {"type": "REAL", "data": [0.1, 0.25, 0.5], "default": 0.1},
             "ema_span": {
                 "type": "INTEGER",
-                "data": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+                "data": [0.150, 0.198, 0.245, 0.296, 0.348, 0.415, 0.499, 0.617, 0.844],
                 "default": 20,
             },
             "rr_ratio": {

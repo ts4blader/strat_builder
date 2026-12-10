@@ -80,9 +80,6 @@ def stats_pretiier(stats):
 
 
 SELECTED_METRICS = [
-    "Start",
-    "End",
-    "Period",
     "Total Return [%]",
     "Max Drawdown [%]",
     "Sharpe Ratio",
@@ -171,10 +168,10 @@ def global_style(df):
     )  # Set standard number formatting
 
 
-def df_style_gradient(df):
+def df_style_gradient(df, axis=1):
     styled_df = df.style.background_gradient(
         cmap="RdYlGn",
-        axis=1,
+        axis=axis,
     ).format("{:.2f}")
     return styled_df
 
@@ -229,6 +226,6 @@ def analyze_long_short_trades(portfolio):
             "Profit Factor": (gp / gl) if gl > 0 else (float("inf") if gp > 0 else 0.0),
             "Avg PnL": d_trades["PnL"].mean(),
         }
+
     df = pd.DataFrame(results)
-    display(global_style(df))
     return df

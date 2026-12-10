@@ -157,7 +157,7 @@ def trades_visualizer(data, portfolio, indicators=None, N=500):
             )
 
     fig.update_layout(
-        title=f"DEMA Strategy – First {N} Candles",
+        title=f"Strategy – First {N} Candles",
         xaxis_rangeslider_visible=False,
         height=500,
         template="plotly_dark",
