@@ -44,29 +44,16 @@ class STRAT:
         }
 
     def _make_signals(self, data, params):
-        # Detect day boundaries (first and last 4h bar of each day)
-        period = pd.Series(data.index.floor("1h"), index=data.index)
-        is_first = ~period.duplicated().to_numpy()  # first bar of each window
-        is_last = ~period.duplicated(keep="last").to_numpy()  # last bar of each window
-
         # EMA trend filter: long when price above EMA, short otherwise
         ema_span = params.get("ema_span", 20)
         ema = vbt.indicators.MA.run(data["Close"], window=ema_span, ewm=True)
-        price_first = data["Close"][is_first]
-        go_long = price_first > ema.ma[is_first]
 
         # Build long/short boolean arrays
-        long = np.zeros(len(data), dtype=bool)
-        short = np.zeros(len(data), dtype=bool)
-        long[is_first] = go_long
-        short[is_first] = ~go_long
+        go_long = (data["Close"] > ema.ma).to_numpy()
 
         return {
-            "long": long,
-            "short": short,
-            # "exit": np.concatenate(([False], is_last[:-1])),
-            "exit": is_last,
-            "first": is_first,
+            "long": go_long,
+            "short": ~go_long,
             "indicators": {
                 "ema": {"name": "ema", "data": ema.ma},
             },
@@ -81,10 +68,9 @@ class STRAT:
 
         # std_step is in percent: 1 -> 1% of entry price
         sl_pct = params["std_step"] / 100.0
-        tp_pct = sl_pct * params["rr_ratio"]  # rr = take profit / stop loss
 
         # --- size from stop distance ---
-        entry_price = data["Open"]  # entries fill at the day's first open
+        entry_price = data["Close"]
         sl_dist = entry_price * sl_pct  # stop distance in price terms
         size = self.RISK_PER_TRADE / sl_dist
 
@@ -92,26 +78,20 @@ class STRAT:
         max_size = (self.CASH * 0.99) / entry_price  # 0.99 leaves room for fees
         size = np.minimum(size, max_size)
 
-        # fill price: Open on the entry bar, Close on the exit bar
-        fill_price = np.where(signals["first"], data["Open"], data["Close"])
         long_exits, short_exits = build_be_exits(
             data, signals, params["rr_ratio"], sl_dist=params["std_step"] / 100
         )
-        long_exits = long_exits | signals["exit"]
-        short_exits = short_exits | signals["exit"]
 
         portfolio = vbt.Portfolio.from_signals(
             close=data["Close"],
             open=data["Open"],
             high=data["High"],  # needed so stops trigger on intraday highs/lows
             low=data["Low"],
-            price=fill_price,
+            price=data["Close"],
             entries=signals["long"],
-            exits=long_exits,  # end-of-day time exit
+            exits=long_exits,
             short_entries=signals["short"],
             short_exits=short_exits,
-            # sl_stop=sl_pct,  # fraction of entry price
-            # tp_stop=tp_pct,
             stop_entry_price="fillprice",  # measure stops from our entry fill, not bar close
             init_cash=self.CASH,
             fees=self.COMMISSION,
