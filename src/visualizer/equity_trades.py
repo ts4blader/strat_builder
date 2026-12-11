@@ -141,11 +141,10 @@ def trades_visualizer(data, portfolio, indicators=None, N=500):
     ]
 
     for cfg in markers:
-        ts_list = (
-            entry_ts[cfg["direction"]]
-            if cfg["type"] == "entry"
-            else exit_ts[cfg["direction"]]
-        )
+        ts_dict = entry_ts if cfg["type"] == "entry" else exit_ts
+        if cfg["direction"] not in ts_dict:
+            continue
+        ts_list = ts_dict[cfg["direction"]]
         mask = slc.index.isin(ts_list)
         if mask.any():
             _add_marker(
