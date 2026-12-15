@@ -196,36 +196,18 @@ def compare_table(dictionary, filter_cols=None, no_style=False):
         display(pf)
 
 
-def analyze_long_short_trades(portfolio):
-    """Analyze and compare long vs short trade performance."""
-    trades = portfolio.trades.records_readable
-    if trades.empty:
-        return pd.DataFrame()
 
-    results = {}
-    for direction in ["Long", "Short"]:
-        d_trades = trades[trades["Direction"] == direction]
-        n = len(d_trades)
-        if n == 0:
-            results[direction] = {
-                "Trades": 0,
-                "Total PnL": 0.0,
-                "Win Rate [%]": 0.0,
-                "Profit Factor": 0.0,
-                "Avg PnL": 0.0,
-            }
-            continue
-        wins = d_trades[d_trades["PnL"] >= 0]
-        losses = d_trades[d_trades["PnL"] < 0]
-        gp = wins["PnL"].sum() if not wins.empty else 0.0
-        gl = abs(losses["PnL"].sum()) if not losses.empty else 0.0
-        results[direction] = {
-            "Trades": n,
-            "Total PnL": d_trades["PnL"].sum(),
-            "Win Rate [%]": (len(wins) / n) * 100,
-            "Profit Factor": (gp / gl) if gl > 0 else (float("inf") if gp > 0 else 0.0),
-            "Avg PnL": d_trades["PnL"].mean(),
+def resample_ohlcv(data: pd.DataFrame, timeframe: str):
+    """Resample OHLCV data to a new timeframe."""
+    resampler = data.resample(timeframe)
+    resampled = resampler.agg(
+        {
+            "Open": "first",
+            "High": "max",
+            "Low": "min",
+            "Close": "last",
+            "Volume": "sum",
         }
+    )
 
-    df = pd.DataFrame(results)
-    return df
+    return resampled.dropna()

@@ -1,8 +1,8 @@
+from .analyze_long_short import ls_basic_metric, ls_pnl_by_hour
 from .grid_tuning import grid_tuning, grid_tuning_pandas
 from .loader import free, load_ohlcv
 from .utils import (
     SELECTED_METRICS,
-    analyze_long_short_trades,
     benchmark_porfolio,
     compare_benchmark,
     compare_benchmark_summary,
@@ -18,7 +18,6 @@ from .utils import (
 
 __all__ = [
     "SELECTED_METRICS",
-    "analyze_long_short_trades",
     "benchmark_porfolio",
     "compare_benchmark",
     "compare_benchmark_summary",
@@ -33,5 +32,7 @@ __all__ = [
     "load_data",
     "load_data_and_split",
     "load_ohlcv",
+    "ls_basic_metric",
+    "ls_pnl_by_hour",
     "stats_pretiier",
 ]

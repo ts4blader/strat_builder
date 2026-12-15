@@ -1,9 +1,9 @@
-from strats.scd import f1_H1_be_exit, f1_H4_be_exit
+from strats.scd import f1_H1_be_exit, f4_H1_be_exit
 
 from .common import get_equity, get_monthly_rebalance_dd, get_monthly_rebalance_returns
 
 S1_CASH = 50_000
-S1 = f1_H4_be_exit.STRAT(
+S1 = f4_H1_be_exit.STRAT(
     CASH=S1_CASH,
     COMMISSION=0.00015,
     RISK_PER_TRADE=200,
@@ -11,7 +11,7 @@ S1 = f1_H4_be_exit.STRAT(
 
 s1_eq = get_equity(
     S1,
-    CHOICE_PARAMS={"std_step": 0.25, "ema_span": 10, "rr_ratio": 2},
+    CHOICE_PARAMS={"atr_period": 50, "ema_span": 5, "rr_ratio": 2, "atr_mult": 5},
     ASSET="XAUUSD",
     TIMEFRAME="M15",
 )

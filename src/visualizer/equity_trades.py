@@ -32,55 +32,34 @@ def trades_visualizer(data, portfolio, indicators=None, N=500):
 
     for ind_key, ind_value in indicators.items():
         ind = ind_value.get("data").iloc[:N]
+        mode = ind_value.get("mode", "lines")
 
-        fig.add_trace(
-            go.Scatter(
-                x=ind.index,
-                y=ind_value["data"],
-                mode=ind_value.get("mode", "lines"),
-                name=ind_value.get("name", ind_key),
-                line={"width": 1, "color": ind_value.get("color", None)},
-            ),
-            row=1,
-            col=1,
-        )
+        if mode == "lines":
+            fig.add_trace(
+                go.Scatter(
+                    x=ind.index,
+                    y=ind,
+                    mode="lines",
+                    name=ind_value.get("name", ind_key),
+                    line={"width": 1, "color": ind_value.get("color", None)},
+                ),
+                row=1,
+                col=1,
+            )
 
-    # fig.add_trace(
-    #     go.Scatter(
-    #         x=ind.index,
-    #         y=ind["ema"],
-    #         mode="lines",
-    #         name="EMA",
-    #         line={"width": 1, "color": "dodgerblue"},
-    #     ),
-    #     row=1,
-    #     col=1,
-    # )
-
-    # fig.add_trace(
-    #     go.Scatter(
-    #         x=ind.index,
-    #         y=ind["smoothed"],
-    #         mode="lines",
-    #         name="Smoothed",
-    #         line={"width": 1, "color": "orange"},
-    #     ),
-    #     row=1,
-    #     col=1,
-    # )
-
-    # if "VWAP" in slc.columns:
-    #     fig.add_trace(
-    #         go.Scatter(
-    #             x=slc.index,
-    #             y=slc["VWAP"],
-    #             mode="lines",
-    #             name="VWAP",
-    #             line={"width": 1, "dash": "dot", "color": "gray"},
-    #         ),
-    #         row=1,
-    #         col=1,
-    #     )
+        if mode == "marker":
+            # mask = slc.index.isin(ts_list)
+            fig.add_trace(
+                go.Scatter(
+                    x=ind.index,
+                    y=slc["High"].values * 1.001,
+                    mode="markers",
+                    name=ind_value.get("name", ind_key),
+                    marker={"color": ind_value.get("color", None)},
+                ),
+                row=1,
+                col=1,
+            )
 
     # combine entry and exit timestamps per direction
     entry_ts = trades_cap.groupby("Direction")["Entry Timestamp"].apply(list).to_dict()
